@@ -1,48 +1,49 @@
-# House Price Prediction in Rwanda
+# Rwanda House Price Predictor
 
-## Project Description
-This project predicts house prices in Rwanda using Multiple Linear Regression.
+A Streamlit application that estimates a house selling price in **million Rwandan francs (RWF)** using Multiple Linear Regression.
 
-## Objective
-To estimate house prices in million RWF based on house characteristics.
+## Project objective
+Estimate a property's price from its physical characteristics and neighbourhood.
 
 ## Dataset
-The dataset contains:
-- Area (m²)
-- Bedrooms
-- Bathrooms
-- House Age
-- Distance to City
-- Parking Spaces
-- Neighborhood
+The project uses `house_price_prediction_dataset.csv` and the cleaned dataset `house_price_cleaned.csv`.
 
-## Machine Learning Algorithm
-Multiple Linear Regression.
+Predictor columns:
+- `Area_m2`
+- `Bedrooms`
+- `Bathrooms`
+- `House_Age_Years`
+- `Distance_to_City_km`
+- `Parking_Spaces`
+- `Neighborhood`
 
-## Technologies Used
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Joblib
-- Streamlit
+Target: `House_Price_Million_RWF`
 
-## How to Run
-1. Install dependencies:
-   pip install -r requirements.txt
+`House_ID` is an identifier and is not used as a predictor.
 
-2. Start the application:
-   streamlit run app.py
+## Machine-learning method
+Multiple Linear Regression in a Scikit-learn pipeline. Numeric predictors are median-imputed; the categorical `Neighborhood` feature is most-frequent-imputed and one-hot encoded.
 
-## Project Files
-- app.py
-- requirements.txt
-- house_price_model.sav
-- house_price_cleaned.csv
-- house_price_prediction_dataset.csv
-- House Price Prediction Notebook
+## Run locally
+Use Python 3.12 and install the pinned dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+## Model loading and recovery
+The app first tries to load `house_price_model.sav`. If the saved artifact cannot be loaded because of a serialization or library compatibility problem, the app rebuilds the same preprocessing and regression pipeline from `house_price_cleaned.csv` so predictions can still be made.
+
+For a reproducible saved artifact, run the model-training and save/reload cells in `Untitled.ipynb` using the versions in `requirements.txt`, then commit the newly generated `house_price_model.sav`.
+
+## Main files
+- `app.py` — Streamlit application
+- `requirements.txt` — pinned runtime dependencies
+- `house_price_model.sav` — serialized trained pipeline
+- `house_price_cleaned.csv` — cleaned modelling data
+- `house_price_prediction_dataset.csv` — source dataset
+- `Untitled.ipynb` — exploration, cleaning, training and evaluation notebook
 
 ## Deployment
-The application will be deployed using Streamlit Community Cloud.
+Deploy `app.py` from this GitHub repository using Streamlit Community Cloud. Select Python 3.12 in the deployment's advanced settings.
