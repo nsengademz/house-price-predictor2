@@ -1,14 +1,12 @@
 # Rwanda House Price Predictor
 
-A Streamlit application that estimates a house selling price in **million Rwandan francs (RWF)** using Multiple Linear Regression.
-
-## Project objective
-Estimate a property's price from its physical characteristics and neighbourhood.
+A Streamlit application that estimates house selling prices in **million Rwandan francs (RWF)** using Multiple Linear Regression.
 
 ## Dataset
-The project uses `house_price_prediction_dataset.csv` and the cleaned dataset `house_price_cleaned.csv`.
 
-Predictor columns:
+The project uses the supplied 125-row raw dataset and its cleaned modelling dataset. The cleaning notebook removes exact duplicate records, drops rows without a target price, median-imputes missing numeric predictors, and mode-imputes missing neighbourhoods. IQR outliers are flagged for review rather than automatically deleted.
+
+Predictors:
 - `Area_m2`
 - `Bedrooms`
 - `Bathrooms`
@@ -19,31 +17,35 @@ Predictor columns:
 
 Target: `House_Price_Million_RWF`
 
-`House_ID` is an identifier and is not used as a predictor.
+`House_ID` is an identifier and is excluded from model predictors.
 
-## Machine-learning method
-Multiple Linear Regression in a Scikit-learn pipeline. Numeric predictors are median-imputed; the categorical `Neighborhood` feature is most-frequent-imputed and one-hot encoded.
+## Model
+
+Multiple Linear Regression in a Scikit-learn pipeline. Numeric features use median imputation; `Neighborhood` uses most-frequent imputation and one-hot encoding with one category dropped. The notebook uses an 80/20 train/test split with `random_state=42`.
 
 ## Run locally
-Use Python 3.12 and install the pinned dependencies:
+
+Use Python 3.12:
 
 ```bash
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Model loading and recovery
-The app first tries to load `house_price_model.sav`. If the saved artifact cannot be loaded because of a serialization or library compatibility problem, the app rebuilds the same preprocessing and regression pipeline from `house_price_cleaned.csv` so predictions can still be made.
+## Saved model recovery
 
-For a reproducible saved artifact, run the model-training and save/reload cells in `Untitled.ipynb` using the versions in `requirements.txt`, then commit the newly generated `house_price_model.sav`.
+The app first attempts to load `house_price_model.sav`. If the saved artifact is incompatible or cannot be deserialized, it rebuilds the same preprocessing and regression pipeline from `house_price_cleaned.csv` so that the prediction interface can still start. For a reproducible saved artifact, run the notebook from top to bottom using the pinned core library versions, then commit the regenerated model file.
 
-## Main files
-- `app.py` — Streamlit application
-- `requirements.txt` — pinned runtime dependencies
-- `house_price_model.sav` — serialized trained pipeline
-- `house_price_cleaned.csv` — cleaned modelling data
-- `house_price_prediction_dataset.csv` — source dataset
-- `Untitled.ipynb` — exploration, cleaning, training and evaluation notebook
+## Repository files
+
+- `app.py` — Streamlit prediction application
+- `Untitled.ipynb` — data exploration, cleaning, training and evaluation
+- `house_price_prediction_dataset.csv` — raw dataset
+- `house_price_cleaned.csv` — cleaned modelling dataset
+- `house_price_model.sav` — serialized model
+- `requirements.txt` — runtime and notebook dependencies
+- `tests/smoke_test.py` — data and model smoke test
 
 ## Deployment
-Deploy `app.py` from this GitHub repository using Streamlit Community Cloud. Select Python 3.12 in the deployment's advanced settings.
+
+Deploy this repository with Streamlit Community Cloud, selecting `app.py` as the main file and Python 3.12 in the advanced settings. A successful GitHub update triggers the app's configured deployment rebuild.
